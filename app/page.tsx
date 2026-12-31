@@ -1,20 +1,19 @@
 import Navbar from '@/components/Navbar';
 import RenveaLogo from '@/components/RenveaLogo';
 import QuoteEstimator from '@/components/QuoteEstimator';
-import HeroBuildShowcase from '@/components/HeroBuildShowcase';
-import { MarqueeRibbon, Reveal, SpotlightHero } from '@/components/MotionReveal';
+import LaunchCurtain from '@/components/LaunchCurtain';
+import CinematicHero from '@/components/CinematicHero';
+import { MarqueeRibbon, Reveal } from '@/components/MotionReveal';
 import {
   ArrowUpRight,
   Bot,
   Check,
   Code2,
-  Cpu,
   Globe,
   Layers,
   Mail,
   MessageSquare,
   Rocket,
-  ShieldCheck,
   Smartphone,
 } from 'lucide-react';
 
@@ -124,71 +123,18 @@ const pricingTiers = [
 export default function Home() {
   return (
     <div id="top" className="min-h-screen bg-[#0B0F14] text-[#F8FAFC]">
+      {/* 1.5s Hexagonal R Logo Curtain Intro */}
+      <LaunchCurtain />
+
       <Navbar />
 
-      {/* 1. INTERACTIVE SPOTLIGHT HERO WITH LIVE BUILD SIMULATOR */}
-      <SpotlightHero>
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-16 lg:py-24 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-7">
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#10B981]/35 bg-[#10B981]/10">
-                <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-                <span className="font-mono-code text-xs text-[#10B981] tracking-wider uppercase">
-                  Intelligent Craft. Digital Growth.
-                </span>
-              </div>
-
-              <h1 className="font-heading text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight leading-[1.08] text-[#F8FAFC]">
-                Websites, Mobile Apps &amp;{' '}
-                <span className="text-emerald-shimmer">AI Systems</span> Built for Modern Brands.
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-400 max-w-xl leading-relaxed">
-                <strong className="text-[#F8FAFC]">Renvea Labs</strong> turns your idea into a
-                high-speed website, mobile app, and 24/7 AI system in days — custom-engineered to
-                impress clients and close deals automatically.
-              </p>
-
-              <div className="flex flex-wrap gap-4 pt-1">
-                <a
-                  href="#estimate"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#10B981] text-[#0B0F14] font-semibold text-sm sm:text-base hover:bg-[#0ea572] hover:scale-[1.02] transition-all shadow-[0_0_25px_rgba(16,185,129,0.28)]"
-                >
-                  Get Instant Estimate <ArrowUpRight className="w-4 h-4" />
-                </a>
-                <a
-                  href="#work"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-[#F8FAFC]/15 bg-[#111821] text-[#F8FAFC] font-medium text-sm sm:text-base hover:border-[#10B981]/50 transition-all"
-                >
-                  View Live Work
-                </a>
-              </div>
-
-              <div className="flex flex-wrap gap-5 pt-2 text-xs text-slate-400 font-mono-code">
-                <span className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#10B981]" /> 7-Day Launch Sprints
-                </span>
-                <span className="flex items-center gap-2">
-                  <Code2 className="w-4 h-4 text-[#10B981]" /> Zero Templates
-                </span>
-                <span className="flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-[#10B981]" /> Built-in AI
-                </span>
-              </div>
-            </div>
-
-            {/* Right Animated Client-to-Launch Showcase */}
-            <div className="lg:col-span-6">
-              <HeroBuildShowcase />
-            </div>
-          </div>
-        </div>
-      </SpotlightHero>
+      {/* 1. FULL-SCREEN DARK EMERALD CINEMATIC VIDEO HERO */}
+      <CinematicHero />
 
       {/* 2. INFINITE TECH MARQUEE STRIP */}
       <MarqueeRibbon />
 
-      {/* 3. HOW WE DELIVER (CLIENT ASK -> LIVE LAUNCH PIPELINE) */}
+      {/* 3. HOW WE DELIVER */}
       <section className="py-20 border-b border-[#F8FAFC]/10 bg-[#0D1218]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <Reveal className="max-w-2xl mb-12">
