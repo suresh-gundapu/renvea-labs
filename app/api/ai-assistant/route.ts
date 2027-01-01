@@ -13,8 +13,11 @@ Delivery: 7-day launch sprints for standard websites.
 Contact: Email renvealabs@gmail.com or WhatsApp +91 86398 21063.
 Rules: Reply naturally, warmly, and concisely in 2-4 sentences. Match the user's exact language (English, Telugu, or Romanized Telugu/Tenglish). If they greet casually (like "hi ra ela unnavu"), greet them back warmly and ask how Renvea Labs can help them.`;
 
-const MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+// Old line delete chey:
+// const MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
+// Ee new line pettu:
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 interface GeminiPart {
   text?: string;
   thought?: boolean;
