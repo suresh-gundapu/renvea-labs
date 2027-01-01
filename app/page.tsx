@@ -301,71 +301,173 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. PRICING */}
-      <section id="pricing" className="py-20 lg:py-24 border-b border-[#F8FAFC]/10">
+    {/* PRICING & TECH ARCHITECTURE SECTION */}
+      <section id="pricing" className="py-20 lg:py-28 border-b border-[#F8FAFC]/10 bg-[#0B0F14]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <Reveal className="max-w-2xl mb-14">
-            <p className="font-mono-code text-xs uppercase tracking-widest text-[#10B981]">
-              // Transparent Packages
+          {/* Header */}
+          <div className="max-w-3xl mb-12">
+            <p className="font-mono-code text-xs tracking-[0.22em] uppercase text-[#10B981] mb-3">
+              // TRANSPARENT LOCAL PRICING
             </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#F8FAFC] mt-2">
-              Clear Pricing. High ROI.
+            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-[#F8FAFC] leading-tight">
+              Luxury Speed. Honest Indian Pricing.
             </h2>
-            <p className="text-slate-400 mt-3 text-sm sm:text-base">
-              Pick a launch tier that fits your current stage. Optional Annual Maintenance (AMC)
-              starts at <span className="text-[#F8FAFC] font-mono-code">₹3,999/year</span>.
+            <p className="text-slate-400 mt-4 text-sm sm:text-base leading-relaxed">
+              Zero slow WordPress templates. Every website and app is custom-engineered for instant
+              load speed, 100% mobile responsiveness, and built-in AI growth. Optional Annual
+              Maintenance (AMC) starts at <span className="text-[#F8FAFC] font-medium">₹2,499/year</span>.
             </p>
-          </Reveal>
+          </div>
 
+          {/* Tech Stack & Speed Highlight Strip */}
+          <div className="mb-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {[
+              {
+                label: 'ULTRA-FAST STACK',
+                value: 'Next.js 16 + React',
+                sub: 'Sub-second load & Edge CDN',
+              },
+              {
+                label: '100% RESPONSIVE',
+                value: 'Mobile-First UI',
+                sub: 'Crisp on phones, tablets & PC',
+              },
+              {
+                label: 'AI-NATIVE READY',
+                value: '24/7 Gemini AI',
+                sub: 'Telugu & English lead bots',
+              },
+              {
+                label: 'FREE DEPLOYMENT',
+                value: 'Cloud + Auto SSL',
+                sub: 'Zero hosting fee on starter sites',
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-[#10B981]/25 bg-[#111821]/80 px-4 py-3.5"
+              >
+                <p className="font-mono-code text-[10px] tracking-[0.18em] text-[#10B981]">
+                  {item.label}
+                </p>
+                <p className="font-heading text-sm sm:text-base font-bold text-[#F8FAFC] mt-1">
+                  {item.value}
+                </p>
+                <p className="text-xs text-slate-400 mt-0.5">{item.sub}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* 4-Tier Pricing Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            {pricingTiers.map((tier, idx) => (
-              <Reveal key={tier.name} delay={idx * 80}>
-                <div
-                  className={`rounded-2xl p-7 flex flex-col justify-between border h-full transition-all duration-300 hover:-translate-y-1 ${
-                    tier.featured
-                      ? 'border-[#10B981] bg-[#111821] shadow-[0_0_40px_rgba(16,185,129,0.14)]'
-                      : 'border-[#F8FAFC]/10 bg-[#111821]/75 hover:border-[#10B981]/40'
-                  }`}
-                >
-                  <div>
-                    <span
-                      className={`font-mono-code text-[11px] uppercase tracking-wider px-2.5 py-1 rounded ${
-                        tier.featured
-                          ? 'bg-[#10B981] text-[#0B0F14] font-semibold'
-                          : 'bg-[#0B0F14] text-slate-400 border border-[#F8FAFC]/10'
-                      }`}
-                    >
-                      {tier.tag}
-                    </span>
-                    <h3 className="font-heading text-xl font-bold text-[#F8FAFC] mt-4">
-                      {tier.name}
-                    </h3>
-                    <div className="font-heading text-3xl font-bold text-[#10B981] mt-2">
-                      {tier.price}
-                    </div>
-
-                    <ul className="mt-6 space-y-3 text-sm text-slate-300">
-                      {tier.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 text-[#10B981] mt-0.5 flex-shrink-0" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <a
-                    href="#estimate"
-                    className={`mt-8 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-semibold transition-colors ${
-                      tier.featured
-                        ? 'bg-[#10B981] text-[#0B0F14] hover:bg-[#0ea572]'
-                        : 'border border-[#F8FAFC]/15 bg-[#0B0F14] text-[#F8FAFC] hover:border-[#10B981]/50'
+            {[
+              {
+                tag: 'LOCAL BUSINESSES & SHOPS',
+                name: 'Starter Website',
+                price: '₹4,999',
+                note: '+ ₹2,000 (1-Yr Domain) • Free Cloud Hosting',
+                popular: false,
+                features: [
+                  '5-page ultra-fast modern responsive website',
+                  'Custom Next.js build (no slow templates)',
+                  'Direct WhatsApp & call lead integration',
+                  'Free cloud deployment & HTTPS SSL',
+                  'Basic Google Maps & technical SEO setup',
+                ],
+              },
+              {
+                tag: 'MOST POPULAR',
+                name: 'Web + Mobile App',
+                price: '₹9,999',
+                note: '+ Domain ₹2,000 & Play Store fees at actuals',
+                popular: true,
+                features: [
+                  'Everything in Starter Website',
+                  'Android Mobile App / Installable PWA',
+                  'Built-in 24/7 AI Chat Assistant setup',
+                  'Interactive enquiry & booking flow',
+                  'Google Search Console & speed tuning',
+                ],
+              },
+              {
+                tag: 'E-COMMERCE & DYNAMIC DB',
+                name: 'Full-Stack & Store',
+                price: '₹19,999+',
+                note: 'Database + Admin Panel + Live Payments',
+                popular: false,
+                features: [
+                  'Dynamic database-backed website / store',
+                  'Custom Admin Dashboard (products & orders)',
+                  'Razorpay / UPI live payment gateway',
+                  'Customer login, invoices & WhatsApp alerts',
+                  'Structured cloud DB & security setup',
+                ],
+              },
+              {
+                tag: 'STARTUPS & CUSTOM AI',
+                name: 'AI & Custom App Suite',
+                price: '₹34,999+',
+                note: 'Android + iOS + Custom AI Automation',
+                popular: false,
+                features: [
+                  'Native / Cross-platform Android & iOS Apps',
+                  'Custom 24/7 AI Agents (Telugu + English)',
+                  'Scalable cloud backend, APIs & analytics',
+                  'Push notifications & automated CRM leads',
+                  'Brand kit, launch poster & priority support',
+                ],
+              },
+            ].map((plan) => (
+              <div
+                key={plan.name}
+                className={`rounded-2xl p-6 flex flex-col justify-between transition-all ${
+                  plan.popular
+                    ? 'border-2 border-[#10B981] bg-[#111821] shadow-[0_0_40px_rgba(16,185,129,0.16)]'
+                    : 'border border-[#F8FAFC]/10 bg-[#111821]/70 hover:border-[#10B981]/40'
+                }`}
+              >
+                <div>
+                  <span
+                    className={`inline-block font-mono-code text-[10px] tracking-[0.16em] uppercase px-2.5 py-1 rounded ${
+                      plan.popular
+                        ? 'bg-[#10B981] text-[#0B0F14] font-bold'
+                        : 'text-slate-400 px-0'
                     }`}
                   >
-                    Configure Plan <ArrowUpRight className="w-4 h-4" />
-                  </a>
+                    {plan.tag}
+                  </span>
+
+                  <h3 className="font-heading text-xl font-bold text-[#F8FAFC] mt-3">
+                    {plan.name}
+                  </h3>
+                  <p className="font-heading text-4xl font-bold text-[#10B981] mt-2">
+                    {plan.price}
+                  </p>
+                  <p className="font-mono-code text-[11px] text-slate-400 mt-1.5 pb-5 border-b border-[#F8FAFC]/10">
+                    {plan.note}
+                  </p>
+
+                  <ul className="mt-5 space-y-3 text-sm text-slate-300">
+                    {plan.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5">
+                        <span className="text-[#10B981] font-bold mt-0.5">✓</span>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </Reveal>
+
+                <a
+                  href="#estimate"
+                  className={`mt-7 inline-flex w-full items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all ${
+                    plan.popular
+                      ? 'bg-[#10B981] text-[#0B0F14] hover:bg-[#0ea572]'
+                      : 'border border-[#F8FAFC]/15 bg-[#0B0F14] text-[#F8FAFC] hover:border-[#10B981] hover:text-[#10B981]'
+                  }`}
+                >
+                  Configure Plan ↗
+                </a>
+              </div>
             ))}
           </div>
         </div>
@@ -422,7 +524,6 @@ export default function Home() {
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 mt-8 pt-6 border-t border-[#F8FAFC]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span>© 2027 Renvea Labs. All rights reserved.</span>
-          <FooterBackToTopButton />
           <span className="font-mono-code">renvea.in</span>
         </div>
       </footer>

@@ -210,17 +210,17 @@ export default function RenveaAIAssistant() {
         </div>
       )}
 
-      {/* Floating Emerald Obsidian Trigger Pill */}
+   {/* Floating Emerald Obsidian Trigger Pill */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Open Free AI Assistant"
+        aria-label="Open Help Assistant"
         className="inline-flex items-center gap-2.5 px-4 py-3 rounded-full border border-[#10B981]/50 bg-[#0B0F14]/95 backdrop-blur-xl text-[#F8FAFC] shadow-[0_0_30px_rgba(16,185,129,0.28)] hover:border-[#10B981] hover:scale-105 transition-all cursor-pointer"
       >
         <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-        <Terminal className="w-4 h-4 text-[#10B981]" />
+        <Bot className="w-4 h-4 text-[#10B981]" />
         <span className="font-mono-code text-xs font-semibold tracking-wider">
-          Free AI
+         AI Help
         </span>
       </button>
     </div>
