@@ -1,12 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Bot, Send, Terminal, X } from 'lucide-react';
+import { ArrowUpRight, Bot, RotateCcw, Send, Terminal, X } from 'lucide-react';
 
 interface ChatMessage {
   role: 'assistant' | 'user';
   text: string;
 }
+
+const INITIAL_MESSAGE: ChatMessage = {
+  role: 'assistant',
+  text: 'Welcome to Renvea Labs. Ask me about custom websites, mobile apps, 24/7 AI chatbots, or launch pricing.',
+};
 
 const quickPrompts = [
   'Website pricing?',
@@ -19,12 +24,7 @@ export default function RenveaAIAssistant() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: 'assistant',
-      text: 'Welcome to Renvea Labs. Ask me about custom websites, mobile apps, 24/7 AI chatbots, or launch pricing.',
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -32,11 +32,20 @@ export default function RenveaAIAssistant() {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, open]);
+  }, [messages, open, loading]);
+
+  const resetChat = () => {
+    if (loading) return;
+    setMessages([INITIAL_MESSAGE]);
+    setInput('');
+  };
 
   const sendMessage = async (textToSend?: string) => {
     const query = (textToSend ?? input).trim();
     if (!query || loading) return;
+
+    // Capture last 10 prior turns before adding the new user message
+    const historyToSend = messages.slice(-10);
 
     setInput('');
     setMessages((prev) => [...prev, { role: 'user', text: query }]);
@@ -46,7 +55,10 @@ export default function RenveaAIAssistant() {
       const res = await fetch('/api/ai-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: query }),
+        body: JSON.stringify({
+          message: query,
+          history: historyToSend,
+        }),
       });
       const data = await res.json();
       setMessages((prev) => [
@@ -92,14 +104,27 @@ export default function RenveaAIAssistant() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close AI Assistant"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-[#F8FAFC] hover:bg-[#111821] transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              {messages.length > 1 && (
+                <button
+                  type="button"
+                  onClick={resetChat}
+                  title="New chat"
+                  aria-label="Reset conversation"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-[#10B981] hover:bg-[#111821] transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close AI Assistant"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-[#F8FAFC] hover:bg-[#111821] transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {/* Messages */}
@@ -113,7 +138,7 @@ export default function RenveaAIAssistant() {
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed ${
+                  className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed whitespace-pre-line ${
                     m.role === 'user'
                       ? 'bg-[#10B981] text-[#0B0F14] font-medium'
                       : 'bg-[#111821] border border-[#F8FAFC]/10 text-slate-200'
@@ -140,7 +165,7 @@ export default function RenveaAIAssistant() {
                 key={chip}
                 type="button"
                 onClick={() => sendMessage(chip)}
-                className="font-mono-code text-[10px] px-2.5 py-1 rounded-md border border-[#F8FAFC]/10 bg-[#111821] text-slate-300 hover:border-[#10B981]/60 hover:text-[#10B981] transition-colors"
+                className="font-mono-code text-[10px] px-2.5 py-1 rounded-md border border-[#F8FAFC]/10 bg-[#111821] text-slate-300 hover:border-[#10B981]/60 hover:text-[#10B981] transition-colors cursor-pointer"
               >
                 {chip}
               </button>
@@ -166,7 +191,7 @@ export default function RenveaAIAssistant() {
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="Send Message"
-              className="p-2 rounded-lg bg-[#10B981] text-[#0B0F14] hover:bg-[#0ea572] disabled:opacity-40 transition-colors"
+              className="p-2 rounded-lg bg-[#10B981] text-[#0B0F14] hover:bg-[#0ea572] disabled:opacity-40 transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>

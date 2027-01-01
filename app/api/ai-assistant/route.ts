@@ -1,4 +1,4 @@
-import { connection, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
 const SYSTEM_PROMPT = `You are the official AI Studio Assistant for Renvea Labs (renvea.in), a premium IT, AI & Digital Branding Studio.
 Tagline: "Intelligent Craft. Digital Growth."
@@ -11,13 +11,21 @@ Services & Pricing:
 Live Case Study: spokenenglishkalki.in (KAL-KI Spoken English Academy — luxury UI, 24/7 AI Coach, Razorpay).
 Delivery: 7-day launch sprints for standard websites.
 Contact: Email renvealabs@gmail.com or WhatsApp +91 86398 21063.
-Rules: Reply naturally, warmly, and concisely in 2-4 sentences. Match the user's exact language (English, Telugu, or Romanized Telugu/Tenglish). If they greet casually (like "hi ra ela unnavu"), greet them back warmly and ask how Renvea Labs can help them.`;
+Rules: Reply naturally, warmly, and concisely in 2-4 sentences. Match the user's exact language (English, Telugu, or Romanized Telugu/Tenglish). Use earlier messages in the conversation to remember the user's business type, budget, or questions without asking them to repeat themselves. If they greet casually (like "hi ra ela unnavu"), greet them back warmly and ask how Renvea Labs can help them.`;
 
-// Old line delete chey:
-// const MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
-
-// Ee new line pettu:
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+const MAX_HISTORY_MESSAGES = 10;
+
+interface IncomingHistoryItem {
+  role?: string;
+  text?: string;
+}
+
+interface GeminiContent {
+  role: 'user' | 'model';
+  parts: Array<{ text: string }>;
+}
+
 interface GeminiPart {
   text?: string;
   thought?: boolean;
@@ -80,9 +88,52 @@ function getSmartFallback(text: string): string {
   return 'Renvea Labs builds custom high-speed websites (from ₹9,999), 24/7 AI chatbots, Android & iOS mobile apps, and digital branding systems in 7-day launch sprints. Share your requirement in the Quote Estimator below or email renvealabs@gmail.com to get started.';
 }
 
-async function generateWithGemini(apiKey: string, message: string) {
-  const errors: string[] = [];
+function buildGeminiContents(
+  rawHistory: unknown,
+  currentMessage: string
+): GeminiContent[] {
+  const contents: GeminiContent[] = [];
 
+  if (Array.isArray(rawHistory)) {
+    const recent = rawHistory.slice(-MAX_HISTORY_MESSAGES) as IncomingHistoryItem[];
+
+    for (const item of recent) {
+      const text = typeof item?.text === 'string' ? item.text.trim() : '';
+      if (!text) continue;
+
+      const role: 'user' | 'model' | null =
+        item?.role === 'user'
+          ? 'user'
+          : item?.role === 'assistant' || item?.role === 'model'
+            ? 'model'
+            : null;
+
+      if (!role) continue;
+
+      // Gemini requires the first turn in contents to be from the user
+      if (contents.length === 0 && role === 'model') continue;
+
+      const prev = contents[contents.length - 1];
+      if (prev && prev.role === role) {
+        prev.parts[0].text += `\n${text}`;
+      } else {
+        contents.push({ role, parts: [{ text }] });
+      }
+    }
+  }
+
+  // Append the latest user message
+  const last = contents[contents.length - 1];
+  if (last && last.role === 'user') {
+    last.parts[0].text += `\n${currentMessage}`;
+  } else {
+    contents.push({ role: 'user', parts: [{ text: currentMessage }] });
+  }
+
+  return contents;
+}
+
+async function generateWithGemini(apiKey: string, contents: GeminiContent[]) {
   for (const model of MODELS) {
     try {
       const res = await fetch(
@@ -94,12 +145,7 @@ async function generateWithGemini(apiKey: string, message: string) {
             systemInstruction: {
               parts: [{ text: SYSTEM_PROMPT }],
             },
-            contents: [
-              {
-                role: 'user',
-                parts: [{ text: message }],
-              },
-            ],
+            contents,
             generationConfig: {
               temperature: 0.6,
               maxOutputTokens: 1024,
@@ -110,12 +156,7 @@ async function generateWithGemini(apiKey: string, message: string) {
       );
 
       const data: GeminiResponse = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const msg = data?.error?.message || `HTTP ${res.status}`;
-        errors.push(`${model}: ${msg}`);
-        continue;
-      }
+      if (!res.ok) continue;
 
       const parts = data?.candidates?.[0]?.content?.parts ?? [];
       const reply = parts
@@ -125,39 +166,14 @@ async function generateWithGemini(apiKey: string, message: string) {
         .trim();
 
       if (reply) {
-        return { ok: true as const, model, reply, errors };
+        return { ok: true as const, model, reply };
       }
-
-      errors.push(`${model}: empty candidates/parts`);
-    } catch (e) {
-      errors.push(`${model}: ${e instanceof Error ? e.message : 'network error'}`);
+    } catch {
+      // Try next fallback model
     }
   }
 
-  return { ok: false as const, model: null, reply: null, errors };
-}
-
-export async function GET() {
-  await connection();
-
-  const apiKey = process.env.GEMINI_API_KEY?.trim() || '';
-  if (!apiKey) {
-    return NextResponse.json({
-      status: 'MISSING_KEY',
-      hasApiKey: false,
-      hint: 'Add GEMINI_API_KEY in Vercel Settings -> Environment Variables and Redeploy.',
-    });
-  }
-
-  const test = await generateWithGemini(apiKey, 'Say hi in one short sentence.');
-  return NextResponse.json({
-    status: test.ok ? 'WORKING' : 'GEMINI_ERROR',
-    hasApiKey: true,
-    keyLength: apiKey.length,
-    workingModel: test.model,
-    sampleReply: test.reply,
-    errors: test.errors,
-  });
+  return { ok: false as const, model: null, reply: null };
 }
 
 export async function POST(req: Request) {
@@ -177,11 +193,12 @@ export async function POST(req: Request) {
       return NextResponse.json({
         reply: getSmartFallback(message),
         source: 'fallback',
-        debug: 'MISSING_GEMINI_API_KEY',
       });
     }
 
-    const result = await generateWithGemini(apiKey, message);
+    const contents = buildGeminiContents(body?.history, message);
+    const result = await generateWithGemini(apiKey, contents);
+
     if (result.ok) {
       return NextResponse.json({
         reply: result.reply,
@@ -192,7 +209,6 @@ export async function POST(req: Request) {
     return NextResponse.json({
       reply: getSmartFallback(message),
       source: 'fallback',
-      debug: result.errors,
     });
   } catch {
     return NextResponse.json({
