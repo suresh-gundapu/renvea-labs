@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 
-export const dynamic = 'force-dynamic';
-
 const SYSTEM_PROMPT = `You are the official AI Studio Assistant for Renvea Labs (renvea.in), a premium IT, AI & Digital Branding Studio.
 Tagline: "Intelligent Craft. Digital Growth."
 Services & Pricing:
@@ -15,36 +13,10 @@ Delivery: 7-day launch sprints for standard websites.
 Contact: Email renvealabs@gmail.com or WhatsApp +91 86398 21063.
 Rules: Reply naturally, warmly, and concisely in 2-4 sentences. Match the user's exact language (English, Telugu, or Romanized Telugu/Tenglish). If they greet casually (like "hi ra ela unnavu"), greet them back warmly and ask how Renvea Labs can help them.`;
 
-const MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
-
-interface GeminiPart {
-  text?: string;
-  thought?: boolean;
-}
-
-interface GeminiResponse {
-  candidates?: Array<{
-    content?: {
-      parts?: GeminiPart[];
-    };
-  }>;
-  error?: {
-    message?: string;
-    code?: number;
-    status?: string;
-  };
-}
-
 function getSmartFallback(text: string): string {
   const q = text.toLowerCase();
 
-  if (
-    q.includes('price') ||
-    q.includes('cost') ||
-    q.includes('budget') ||
-    q.includes('rate') ||
-    q.includes('entha')
-  ) {
+  if (q.includes('price') || q.includes('cost') || q.includes('budget') || q.includes('rate') || q.includes('entha')) {
     return 'Renvea Labs packages start at ₹9,999 for a Starter Brand Website, ₹19,999 for Growth AI Pro (with 24/7 AI Chatbot), ₹34,999+ for Web + Razorpay + PWA, and ₹55,000+ for Android & iOS Mobile Apps. Use the Quote Estimator below or email renvealabs@gmail.com.';
   }
 
@@ -63,83 +35,44 @@ function getSmartFallback(text: string): string {
   return 'Renvea Labs builds custom high-speed websites (from ₹9,999), 24/7 AI chatbots, Android & iOS mobile apps, and digital branding systems in 7-day launch sprints. Share your requirement in the Quote Estimator below or email renvealabs@gmail.com to get started.';
 }
 
-async function generateWithGemini(apiKey: string, message: string) {
-  const errors: string[] = [];
+async function callGemini(apiKey: string, model: string, message: string, disableThinking: boolean) {
+  const generationConfig: Record<string, unknown> = {
+    temperature: 0.5,
+    maxOutputTokens: 450,
+  };
 
-  for (const model of MODELS) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: SYSTEM_PROMPT }],
-            },
-            contents: [
-              {
-                role: 'user',
-                parts: [{ text: message }],
-              },
-            ],
-            generationConfig: {
-              temperature: 0.6,
-              maxOutputTokens: 1024,
-            },
-          }),
-          cache: 'no-store',
-        }
-      );
+  if (disableThinking) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
 
-      const data: GeminiResponse = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const msg = data?.error?.message || `HTTP ${res.status}`;
-        errors.push(`${model}: ${msg}`);
-        continue;
-      }
-
-      const parts = data?.candidates?.[0]?.content?.parts ?? [];
-      const reply = parts
-        .filter((p) => !p.thought && typeof p.text === 'string')
-        .map((p) => p.text ?? '')
-        .join('')
-        .trim();
-
-      if (reply) {
-        return { ok: true as const, model, reply, errors };
-      }
-
-      errors.push(`${model}: empty candidates/parts`);
-    } catch (e) {
-      errors.push(`${model}: ${e instanceof Error ? e.message : 'network error'}`);
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: 'user', parts: [{ text: message }] }],
+        generationConfig,
+      }),
     }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    console.error(`[AI Assistant] ${model} failed (${res.status}):`, errText);
+    return { ok: false as const, error: `${model} HTTP ${res.status}` };
   }
 
-  return { ok: false as const, model: null, reply: null, errors };
-}
+  const data = await res.json();
+  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
 
-// Direct browser health check: open https://renvea.in/api/ai-assistant
-export async function GET() {
-  const apiKey = process.env.GEMINI_API_KEY?.trim() || '';
-  if (!apiKey) {
-    return NextResponse.json({
-      status: 'MISSING_KEY',
-      hasApiKey: false,
-      hint: 'Add GEMINI_API_KEY in Vercel Settings -> Environment Variables and Redeploy.',
-    });
+  if (!reply) {
+    console.error(`[AI Assistant] ${model} empty reply:`, JSON.stringify(data));
+    return { ok: false as const, error: `${model} empty text` };
   }
 
-  const test = await generateWithGemini(apiKey, 'Say hi in one short sentence.');
-  return NextResponse.json({
-    status: test.ok ? 'WORKING' : 'GEMINI_ERROR',
-    hasApiKey: true,
-    keyLength: apiKey.length,
-    workingModel: test.model,
-    sampleReply: test.reply,
-    errors: test.errors,
-  });
+  return { ok: true as const, reply };
 }
 
 export async function POST(req: Request) {
@@ -154,7 +87,7 @@ export async function POST(req: Request) {
       });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY?.trim() || '';
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
       return NextResponse.json({
         reply: getSmartFallback(message),
@@ -163,20 +96,23 @@ export async function POST(req: Request) {
       });
     }
 
-    const result = await generateWithGemini(apiKey, message);
-    if (result.ok) {
-      return NextResponse.json({
-        reply: result.reply,
-        source: result.model,
-      });
+    const primary = await callGemini(apiKey, 'gemini-2.5-flash', message, true);
+    if (primary.ok) {
+      return NextResponse.json({ reply: primary.reply, source: 'gemini-2.5-flash' });
+    }
+
+    const backup = await callGemini(apiKey, 'gemini-2.0-flash', message, false);
+    if (backup.ok) {
+      return NextResponse.json({ reply: backup.reply, source: 'gemini-2.0-flash' });
     }
 
     return NextResponse.json({
       reply: getSmartFallback(message),
       source: 'fallback',
-      debug: result.errors,
+      debug: `${primary.error} | ${backup.error}`,
     });
-  } catch {
+  } catch (err) {
+    console.error('[AI Assistant] Route error:', err);
     return NextResponse.json({
       reply:
         'You can reach Renvea Labs directly at renvealabs@gmail.com or WhatsApp +91 86398 21063 for a quick project quote.',
