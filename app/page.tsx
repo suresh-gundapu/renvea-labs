@@ -1,5 +1,5 @@
 // Old line replace chey:
-import LaunchCeremony from '@/components/LaunchCeremony';
+//import LaunchCeremony from '@/components/LaunchCeremony';
 import Navbar from '@/components/Navbar';
 import RenveaLogo from '@/components/RenveaLogo';
 import QuoteEstimator from '@/components/QuoteEstimator';
@@ -130,7 +130,7 @@ export default function Home() {
     <div id="top" className="min-h-screen bg-[#0B0F14] text-[#F8FAFC]">
       {/* 1.5s Hexagonal R Logo Curtain Intro */}
 {/* Reena's Official Launch Button Screen */}
-      <LaunchCeremony /> 
+      <LaunchCurtain /> 
       <CursorAura />
       <Navbar />
 
