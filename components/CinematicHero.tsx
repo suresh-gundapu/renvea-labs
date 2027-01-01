@@ -89,7 +89,7 @@ export default function CinematicHero() {
   }, []);
 
   return (
-    <section className="relative min-h-[calc(100vh-5rem)] w-full flex flex-col justify-between overflow-hidden border-b border-[#F8FAFC]/10">
+    <section className="relative min-h-screen pt-20 w-full flex flex-col justify-between overflow-hidden border-b border-[#F8FAFC]/10">
       {/* LAYER 1: Built-in 60fps Cinematic Fluid Canvas Fallback */}
       <canvas
         ref={canvasRef}

@@ -6,6 +6,9 @@ import QuoteEstimator from '@/components/QuoteEstimator';
 import LaunchCurtain from '@/components/LaunchCurtain';
 import CinematicHero from '@/components/CinematicHero';
 import { MarqueeRibbon, Reveal } from '@/components/MotionReveal';
+import CursorAura from '@/components/CursorAura';
+import RenveaAIAssistant from '@/components/RenveaAIAssistant';
+import { FloatingBackToTop, FooterBackToTopButton } from '@/components/BackToTop';
 import {
   ArrowUpRight,
   Bot,
@@ -127,7 +130,8 @@ export default function Home() {
     <div id="top" className="min-h-screen bg-[#0B0F14] text-[#F8FAFC]">
       {/* 1.5s Hexagonal R Logo Curtain Intro */}
 {/* Reena's Official Launch Button Screen */}
-      <LaunchCeremony />
+      <LaunchCeremony /> 
+      <CursorAura />
       <Navbar />
 
       {/* 1. FULL-SCREEN DARK EMERALD CINEMATIC VIDEO HERO */}
@@ -416,11 +420,14 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 mt-8 pt-6 border-t border-[#F8FAFC]/10 flex flex-col sm:flex-row justify-between gap-3 text-xs text-slate-500">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 mt-8 pt-6 border-t border-[#F8FAFC]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span>© 2027 Renvea Labs. All rights reserved.</span>
+          <FooterBackToTopButton />
           <span className="font-mono-code">renvea.in</span>
         </div>
       </footer>
+      <FloatingBackToTop />
+      <RenveaAIAssistant />
     </div>
   );
 }
