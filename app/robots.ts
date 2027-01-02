@@ -1,12 +1,12 @@
 import type { MetadataRoute } from 'next';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: 'https://renvea.in',
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1,
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: '/api/',
     },
-  ];
+    sitemap: 'https://renvea.in/sitemap.xml',
+  };
 }
